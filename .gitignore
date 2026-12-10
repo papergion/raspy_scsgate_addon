@@ -1,0 +1,15 @@
+# File di sistema Windows e macOS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# File temporanei e backup degli editor
+*.bak
+*.tmp
+*.swp
+*~
+
+# Eventuali cloni locali o cartelle binarie temporanee
+repo/
+bin64/
+x86_64/

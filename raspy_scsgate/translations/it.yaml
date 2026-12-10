@@ -1,0 +1,19 @@
+configuration:
+  eseguibile:
+    name: Eseguibile Gateway
+    description: Scegli quale versione compilata avviare (predefinito scsgate_x).
+  porta_seriale:
+    name: Porta Seriale SCS
+    description: Seleziona la porta UART GPIO (/dev/ttyAMA0) o l'adattatore USB collegato al bus.
+  broker:
+    name: Broker MQTT (host:porta)
+    description: Indirizzo e porta del server Mosquitto (es. core-mosquitto:1883).
+  utente:
+    name: Utente MQTT
+    description: Nome utente configurato in Home Assistant per l'accesso al broker.
+  password:
+    name: Password MQTT
+    description: Password dell'utente MQTT.
+  parametri_extra:
+    name: Parametri aggiuntivi
+    description: Eventuali flag extra da passare da riga di comando (es. -v per log dettagliati).
