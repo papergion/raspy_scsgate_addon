@@ -2,7 +2,7 @@
 
 Repository ufficiale dell'applicazione (Add-on) per **Home Assistant OS** dedicata al gateway **RASPY_SCSGATE**, per integrare il bus domotico **SCS** tramite **MQTT**.
 
-I binari C++ utilizzati da questa app provengono dal repository [papergion/raspy_scsgate_exe](https://github.com).
+I binari C++ utilizzati da questa app provengono dal repository [papergion/raspy_scsgate_exe](https://github.com/papergion/raspy_scsgate_exe).
 
 ---
 
@@ -68,3 +68,108 @@ All'interno della console sono disponibili tre comandi rapidi:
    mv discovered scsconfig
    ```
 4. Riavvia il gateway con `scs-start`: il file `/config/scsconfig` verrà caricato automaticamente ad ogni avvio.
+
+
+---
+
+## Utilizzo con Home Assistant Container (Docker puro, senza HAOS)
+
+Se non utilizzi Home Assistant OS (quindi non hai il menu *Applicazioni / Add-on*), puoi comunque compilare ed eseguire lo stesso container su qualsiasi sistema Linux (`aarch64` o `x86_64`) tramite **Docker** o **Docker Compose**.
+
+### 1. Compila l'immagine Docker
+Clona questo repository sul tuo server Linux ed esegui la build nella cartella `raspy_scsgate`:
+
+```bash
+git clone https://github.com/papergion/raspy_scsgate_addon
+cd raspy_scsgate_addon/raspy_scsgate
+docker build -t raspy_scsgate:latest .
+```
+
+### 2. Crea il file di configurazione `options.json`
+Crea una cartella locale (es. `./scsgate_data` e `./scsgate_config`) e inserisci le tue opzioni in `./scsgate_data/options.json`:
+
+```json
+{
+  "eseguibile": "scsgate_x",
+  "porta_seriale": "/dev/ttyUSB0",
+  "broker": "127.0.0.1:1883",
+  "utente": "tuo_utente_mqtt",
+  "password": "tua_password_mqtt",
+  "parametri_extra": "-v"
+}
+```
+
+### 3. Avvia il container
+Lancia il container passando la porta seriale e montando le due cartelle:
+
+```bash
+docker run -d \
+  --name raspy_scsgate \
+  --restart unless-stopped \
+  --network host \
+  --device=/dev/ttyUSB0:/dev/ttyUSB0 \
+  -v \$(pwd)/scsgate_data:/data \
+  -v \$(pwd)/scsgate_config:/config \
+  raspy_scsgate:latest
+```
+
+- L'eventuale file `scsconfig` va inserito dentro `./scsgate_config/scsconfig`.
+- La **Console Web** sarà raggiungibile direttamente dal browser all'indirizzo `http://<IP_DEL_SERVER>:8099`.
+
+
+
+
+
+
+---
+
+## Utilizzo nativo su Linux senza Docker (Raspberry Pi OS / Ubuntu / Debian)
+
+Se installi il gateway direttamente su un sistema Linux tradizionale (senza Home Assistant OS né Docker), puoi eseguire direttamente i binari precompilati dal repository `raspy_scsgate_exe` come servizio di sistema (`systemd`).
+
+### 1. Scarica i binari
+Clona il repository degli eseguibili (richiede `glibc >= 2.38`, es. Raspberry Pi OS Bookworm/Trixie recente o Ubuntu 24.04+):
+
+```bash
+GH="https://github.com"
+git clone "\${GH}/papergion/raspy_scsgate_exe.git" /opt/raspy_scsgate
+```
+
+Scegli la cartella in base all'architettura della tua macchina (`bin64` per Raspberry Pi ARM64, oppure `x86_64` per PC):
+
+```bash
+# Esempio per Raspberry Pi (ARM64) - sostituisci bin64 con x86_64 su PC:
+chmod +x /opt/raspy_scsgate/bin64/*
+echo "/opt/raspy_scsgate/bin64" | sudo tee /etc/ld.so.conf.d/scsgate.conf
+sudo ldconfig
+```
+
+### 2. Crea un servizio `systemd` per l'avvio automatico
+Crea il file `/etc/systemd/system/scsgate.service`:
+
+```ini
+[Unit]
+Description=Gateway SCS-MQTT (Raspy SCSGate)
+After=network.target mosquitto.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/raspy_scsgate/bin64
+ExecStart=/opt/raspy_scsgate/bin64/scsgate_x -N/dev/ttyAMA0 -B127.0.0.1:1883 -Utuo_utente -Ptua_password
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Abilita e avvia il servizio:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now scsgate.service
+```
+
+Per controllare i log in tempo reale usa `journalctl -u scsgate.service -f`.
+
+
