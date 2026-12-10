@@ -22,21 +22,30 @@ ARGS="-N${PORT}"
 ln -sf /config/scsconfig /app/scsconfig
 
 export PATH="/app:$PATH"
+
+# Scrive le variabili reali in testa a bash.bashrc
 cat << EOF > /etc/bash.bashrc
 export PATH="/app:\$PATH"
+export SCS_EXE="$EXE"
 export SCS_PORT="$PORT"
-alias scs-stop='pkill -f "start_gateway.sh"; pkill -f "/app/$EXE"; echo "Gateway fermato. Porta $PORT libera."'
-alias scs-start='if [ "$EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona scsgate_x/y/z in Configurazione."; else pkill -f "start_gateway.sh" 2>/dev/null; pkill -f "/app/$EXE" 2>/dev/null; nohup /usr/local/bin/start_gateway.sh > /tmp/scsgate.log 2>&1 & echo "Gateway avviato in background."; fi'
+EOF
+
+# Aggiunge gli alias e il messaggio di benvenuto senza espansione prematura
+cat << 'EOF' >> /etc/bash.bashrc
+alias scs-stop='pkill -f "start_gateway.sh"; pkill -f "/app/$SCS_EXE"; echo "Gateway fermato. Porta $SCS_PORT libera."'
+alias scs-start='if [ "$SCS_EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona scsgate_x/y/z in Configurazione."; else pkill -f "start_gateway.sh" 2>/dev/null; pkill -f "/app/$SCS_EXE" 2>/dev/null; nohup /usr/local/bin/start_gateway.sh > /tmp/scsgate.log 2>&1 & echo "Gateway avviato in background."; fi'
 alias scs-log='tail -n 30 -f /tmp/scsgate.log'
+
 echo "=========================================================="
 echo " Console Web Raspy SCSGate (Cartella: /config)"
-echo " Porta configurata: $PORT | Modalità: $EXE"
-if [ "$EXE" = "dummy" ]; then
-  echo " Modalità TEST (dummy): porta $PORT libera."
-  echo " Esempi: scsmonitor -N$PORT  |  scslog -N$PORT"
+echo " Porta configurata: $SCS_PORT | Modalità: $SCS_EXE"
+if [ "$SCS_EXE" = "dummy" ]; then
+  echo " Modalità TEST (dummy): porta $SCS_PORT libera."
+  echo " Esempi: scsmonitor -N$SCS_PORT  |  scslog -N$SCS_PORT"
 else
   echo " Comandi rapidi: scs-log | scs-stop | scs-start"
 fi
+echo " (Digita 'exit' per resettare la sessione o cambia pagina HA)"
 echo "=========================================================="
 EOF
 
@@ -70,4 +79,8 @@ else
     echo "Modalità dummy selezionata: nessun gateway avviato in background." > /tmp/scsgate.log
 fi
 
-exec ttyd -W -p 8099 bash
+# Senza 'exec' e dentro un ciclo: digitando 'exit' la sessione si chiude/riapre senza fermare l'app!
+while true; do
+    ttyd -W -p 8099 bash
+    sleep 1
+done
