@@ -5,8 +5,16 @@ export HOME=/root
 OPTIONS_FILE="/data/options.json"
 
 EXE=$(jq -r '.eseguibile // "dummy"' "$OPTIONS_FILE")
-PORT=$(jq -r '.porta_seriale // "/dev/ttyAMA0"' "$OPTIONS_FILE")
-[ -e "$PORT" ] && PORT=$(readlink -f "$PORT")
+RAW_PORT=$(jq -r '.porta_seriale // "/dev/ttyAMA0"' "$OPTIONS_FILE")
+
+# Crea un link corto (/tmp/scs_tty, 12 caratteri) verso il dispositivo autorizzato dal Supervisor
+# Evita il buffer overflow nel C++ mantenendo i permessi del dispositivo originale
+if [ -e "$RAW_PORT" ]; then
+    ln -sf "$RAW_PORT" /tmp/scs_tty
+    PORT="/tmp/scs_tty"
+else
+    PORT="$RAW_PORT"
+fi
 
 BROKER=$(jq -r '.broker // "core-mosquitto:1883"' "$OPTIONS_FILE")
 USER=$(jq -r '.utente // empty' "$OPTIONS_FILE")

@@ -1,5 +1,8 @@
 # Registro modifiche (Changelog)
 
+## 1.5.2
+- **Fix accesso e lunghezza percorso seriale USB**: sostituito `readlink -f` con un collegamento simbolico breve (`/tmp/scs_tty`, 12 caratteri) verso il dispositivo autorizzato dal Supervisor, risolvendo sia i permessi Docker su `/dev/ttyUSBx` sia lo sfondamento del buffer parametri negli eseguibili C++.
+
 ## 1.5.1
 - **Console Web migliorata**: rimosso `exec` su `ttyd` e aggiunto ciclo continuo; digitando `exit` la sessione terminale viene resettata senza arrestare il servizio gateway in background.
 - **Messaggio di benvenuto aggiornato**: visualizzazione corretta dei comandi rapidi (`scs-log`, `scs-stop`, `scs-start`) e della porta seriale configurata all'apertura della Console Web.
