@@ -5,6 +5,7 @@ OPTIONS_FILE="/data/options.json"
 
 EXE=$(jq -r '.eseguibile // "scsgate_x"' "$OPTIONS_FILE")
 PORT=$(jq -r '.porta_seriale // "/dev/ttyAMA0"' "$OPTIONS_FILE")
+[ -e "$PORT" ] && PORT=$(readlink -f "$PORT")
 BROKER=$(jq -r '.broker // "core-mosquitto:1883"' "$OPTIONS_FILE")
 USER=$(jq -r '.utente // empty' "$OPTIONS_FILE")
 PASS=$(jq -r '.password // empty' "$OPTIONS_FILE")
