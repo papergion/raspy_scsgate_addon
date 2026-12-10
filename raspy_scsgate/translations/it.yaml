@@ -1,7 +1,7 @@
 configuration:
   eseguibile:
     name: Eseguibile Gateway
-    description: Scegli quale versione compilata avviare (predefinito scsgate_x).
+    description: Scegli scsgate_x/y/z per il servizio permanente, oppure 'dummy' per lasciare libera la seriale e usare i tool interattivi dalla Console Web.
   porta_seriale:
     name: Porta Seriale SCS
     description: Seleziona la porta UART GPIO (/dev/ttyAMA0) o l'adattatore USB collegato al bus.

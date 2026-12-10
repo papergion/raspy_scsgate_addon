@@ -1,7 +1,7 @@
 configuration:
   eseguibile:
     name: Gateway Executable
-    description: Select which compiled binary to run (default scsgate_x).
+    description: Select scsgate_x/y/z for background service, or 'dummy' to keep the serial port free for interactive testing in the Web Console.
   porta_seriale:
     name: SCS Serial Port
     description: Select the GPIO UART port (/dev/ttyAMA0) or the USB-Serial adapter connected to the SCS bus.
