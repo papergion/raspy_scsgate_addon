@@ -1,6 +1,6 @@
 name: "Raspy SCSGate"
 description: "Gateway SCS-MQTT in C++"
-version: "1.5.4"
+version: "1.5.5"
 slug: "raspy_scsgate"
 url: "https://github.com/papergion/raspy_scsgate_addon"
 init: false
@@ -32,7 +32,7 @@ options:
   parametri_extra: ""
 schema:
   eseguibile: "list(dummy|scsgate_x|scsgate_y|scsgate_z)"
-  porta_seriale: "device()"
+  porta_seriale: "device(subsystem=tty)"
   broker: "str"
   utente: "str?"
   password: "password?"
