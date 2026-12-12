@@ -1,5 +1,8 @@
 # Registro modifiche (Changelog)
 
+## 1.5.3
+- **Fix rilascio porta seriale per chiusura applicazione.
+
 ## 1.5.2
 - **Fix accesso e lunghezza percorso seriale USB**: sostituito `readlink -f` con un collegamento simbolico breve (`/tmp/scs_tty`, 12 caratteri) verso il dispositivo autorizzato dal Supervisor, risolvendo sia i permessi Docker su `/dev/ttyUSBx` sia lo sfondamento del buffer parametri negli eseguibili C++.
 

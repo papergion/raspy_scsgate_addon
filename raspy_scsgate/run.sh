@@ -12,6 +12,9 @@ RAW_PORT=$(jq -r '.porta_seriale // "/dev/ttyAMA0"' "$OPTIONS_FILE")
 if [ -e "$RAW_PORT" ]; then
     ln -sf "$RAW_PORT" /tmp/scs_tty
     PORT="/tmp/scs_tty"
+    # Reinizializza la linea seriale per evitare blocchi del driver USB (es. ch341/ftdi su VMware)
+    stty -F "$PORT" sane -hupcl 2>/dev/null || true
+    sleep 1
 else
     PORT="$RAW_PORT"
 fi
@@ -40,8 +43,8 @@ EOF
 
 # Aggiunge gli alias e il messaggio di benvenuto senza espansione prematura
 cat << 'EOF' >> /etc/bash.bashrc
-alias scs-stop='pkill -f "start_gateway.sh"; pkill -f "/app/$SCS_EXE"; echo "Gateway fermato. Porta $SCS_PORT libera."'
-alias scs-start='if [ "$SCS_EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona scsgate_x/y/z in Configurazione."; else pkill -f "start_gateway.sh" 2>/dev/null; pkill -f "/app/$SCS_EXE" 2>/dev/null; nohup /usr/local/bin/start_gateway.sh > /tmp/scsgate.log 2>&1 & echo "Gateway avviato in background."; fi'
+alias scs-stop='pkill -TERM -f "start_gateway.sh" 2>/dev/null; pkill -TERM -f "/app/$SCS_EXE" 2>/dev/null; sleep 1; echo "Gateway fermato. Porta $SCS_PORT libera."'
+alias scs-start='if [ "$SCS_EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona scsgate_x/y/z in Configurazione."; else pkill -TERM -f "start_gateway.sh" 2>/dev/null; pkill -TERM -f "/app/$SCS_EXE" 2>/dev/null; sleep 1; nohup /usr/local/bin/start_gateway.sh > /tmp/scsgate.log 2>&1 & echo "Gateway avviato in background."; fi'
 alias scs-log='tail -n 30 -f /tmp/scsgate.log'
 
 echo "=========================================================="
@@ -63,12 +66,20 @@ cd /config
 export HOME=/root
 MAX_RETRIES=5
 ATTEMPT=1
+
+# Propaga l'arresto direttamente al processo figlio C++
+trap 'pkill -TERM -P \$$ 2>/dev/null; exit 0' SIGTERM SIGINT
+
 while [ \$ATTEMPT -le \$MAX_RETRIES ]; do
     echo "--- Tentativo \$ATTEMPT di \$MAX_RETRIES ---"
     if [ -e "$PORT" ]; then
+        stty -F "$PORT" sane -hupcl 2>/dev/null || true
         echo "Avvio: /app/$EXE $ARGS"
-        stdbuf -oL -eL /app/$EXE $ARGS
-        echo "Programma terminato (codice \$?)."
+        stdbuf -oL -eL /app/$EXE $ARGS &
+        CHILD_PID=\$!
+        wait \$CHILD_PID
+        EXIT_CODE=\$?
+        echo "Programma terminato (codice \$EXIT_CODE)."
     else
         echo "Errore: porta seriale $PORT non trovata."
     fi
@@ -81,14 +92,29 @@ echo "Raggiunto il limite di \$MAX_RETRIES tentativi."
 EOF
 chmod +x /usr/local/bin/start_gateway.sh
 
+# Funzione di chiusura pulita invocata quando si clicca "Arresta" su Home Assistant
+cleanup() {
+    echo "Arresto add-on richiesto: chiusura gateway e rilascio porta seriale..."
+    pkill -TERM -f "start_gateway.sh" 2>/dev/null || true
+    pkill -TERM -f "/app/$EXE" 2>/dev/null || true
+    sleep 2
+    pkill -KILL -f "/app/$EXE" 2>/dev/null || true
+    [ -n "$TTYD_PID" ] && kill -TERM "$TTYD_PID" 2>/dev/null || true
+    exit 0
+}
+
+trap cleanup SIGTERM SIGINT
+
 if [ "$EXE" != "dummy" ]; then
     /usr/local/bin/start_gateway.sh > /tmp/scsgate.log 2>&1 &
 else
     echo "Modalità dummy selezionata: nessun gateway avviato in background." > /tmp/scsgate.log
 fi
 
-# Senza 'exec' e dentro un ciclo: digitando 'exit' la sessione si chiude/riapre senza fermare l'app!
+# Avvia ttyd in background con 'wait' affinché Bash possa intercettare immediatamente SIGTERM
 while true; do
-    ttyd -W -p 8099 bash
+    ttyd -W -p 8099 bash &
+    TTYD_PID=$!
+    wait $TTYD_PID
     sleep 1
 done
