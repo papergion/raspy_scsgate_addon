@@ -1,6 +1,6 @@
 name: "Raspy SCSGate"
 description: "Gateway SCS-MQTT in C++"
-version: "1.5.5"
+version: "1.5.6"
 slug: "raspy_scsgate"
 url: "https://github.com/papergion/raspy_scsgate_addon"
 init: false
