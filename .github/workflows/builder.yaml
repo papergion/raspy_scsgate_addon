@@ -1,0 +1,57 @@
+name: Build and Publish Add-on Images
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "raspy_scsgate/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: aarch64
+            platform: linux/arm64
+          - arch: amd64
+            platform: linux/amd64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version from config.yaml
+        id: meta
+        run: |
+          VERSION=$(grep '^version:' raspy_scsgate/config.yaml | awk '{print $2}' | tr -d '"'\''')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./raspy_scsgate
+          platforms: ${{ matrix.platform }}
+          push: true
+          no-cache: true
+          tags: |
+            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_knxgate:${{ steps.meta.outputs.version }}
+            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_knxgate:latest
