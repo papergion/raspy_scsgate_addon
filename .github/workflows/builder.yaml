@@ -53,5 +53,5 @@ jobs:
           push: true
           no-cache: true
           tags: |
-            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_knxgate:${{ steps.meta.outputs.version }}
-            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_knxgate:latest
+            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_scsgate:${{ steps.meta.outputs.version }}
+            ghcr.io/papergion/${{ matrix.arch }}-addon-raspy_scsgate:latest
