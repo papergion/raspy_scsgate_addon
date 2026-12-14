@@ -5,17 +5,12 @@ slug: "raspy_scsgate"
 url: "https://github.com/papergion/raspy_scsgate_addon"
 init: false
 timeout: 15
+image: "ghcr.io/papergion/{arch}-addon-raspy_scsgate"
 arch:
   - aarch64
   - amd64
 uart: true
-devices:
-  - /dev/serial0
-  - /dev/ttyAMA0
-  - /dev/ttyS0
-  - /dev/ttyUSB0
-  - /dev/ttyUSB1
-  - /dev/ttyACM0
+udev: true
 boot: auto
 ingress: true
 ingress_port: 8099
@@ -32,7 +27,7 @@ options:
   parametri_extra: ""
 schema:
   eseguibile: "list(dummy|scsgate_x|scsgate_y|scsgate_z)"
-  porta_seriale: "device(subsystem=tty)"
+  porta_seriale: "str"
   broker: "str"
   utente: "str?"
   password: "password?"
