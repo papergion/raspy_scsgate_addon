@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths:
-      - "raspy_knxgate/**"
+      - "raspy_scsgate/**"
   workflow_dispatch:
 
 jobs:
@@ -33,6 +33,6 @@ jobs:
         with:
           args: |
             --${{ matrix.arch }}
-            --target /data/raspy_knxgate
+            --target /data/raspy_scsgate
             --docker-hub ghcr.io/papergion
             --docker-hub-check
