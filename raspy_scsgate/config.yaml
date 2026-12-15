@@ -20,15 +20,11 @@ map:
   - config:rw
 options:
   eseguibile: "dummy"
-  porta_seriale: "/dev/ttyAMA0"
-  broker: "core-mosquitto:1883"
-  utente: ""
-  password: ""
-  parametri_extra: ""
+
 schema:
   eseguibile: "list(dummy|scsgate_x|scsgate_y|scsgate_z)"
-  porta_seriale: "str"
-  broker: "str"
+  porta_seriale: "device(subsystem=tty)?"
+  broker: "str?"
   utente: "str?"
   password: "password?"
   parametri_extra: "str?"

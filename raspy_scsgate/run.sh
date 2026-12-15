@@ -50,6 +50,10 @@ alias scs-log='tail -n 30 -f /tmp/scsgate.log'
 echo "=========================================================="
 echo " Console Web Raspy SCSGate (Cartella: /config)"
 echo " Porta configurata: $SCS_PORT | Modalità: $SCS_EXE"
+
+PORTS_FOUND=$(ls /dev/ttyAMA* /dev/ttyUSB* /dev/ttyACM* /dev/ttyS* 2>/dev/null | tr '\n' ' ')
+echo " Porte seriali rilevate: ${PORTS_FOUND:-Nessuna porta trovata}"
+
 if [ "$SCS_EXE" = "dummy" ]; then
   echo " Modalità TEST (dummy): porta $SCS_PORT libera."
   echo " Esempi: scsmonitor -N$SCS_PORT  |  scslog -N$SCS_PORT"
