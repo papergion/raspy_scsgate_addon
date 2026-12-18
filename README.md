@@ -3,6 +3,16 @@
 Repository ufficiale dell'applicazione (Add-on) per **Home Assistant OS** dedicata al gateway **RASPY_SCSGATE**, per integrare il bus domotico **SCS** tramite **MQTT**.
 
 I binari C++ utilizzati da questa app provengono dal repository [papergion/raspy_scsgate_exe](https://github.com/papergion/raspy_scsgate_exe).
+---
+
+## 🤖 Assistente AI per Configurazione e Supporto
+
+Hai dubbi sull'installazione dell'add-on, sull'abilitazione della seriale GPIO su Raspberry Pi o sulla creazione del file `knxconfig`? 
+Puoi interrogare direttamente tutta la documentazione tecnica e i manuali PDF tramite l'assistente AI dedicato:
+
+👉 **[Apri l'Assistente AI (Gemini Notebook)](https://notebook.google.com/notebook/6e64f579-f1e7-462e-867e-3958dc81ecd4)**
+
+*(Nota: l'assistente risponde basandosi esclusivamente sui manuali e sulle guide ufficiali del progetto. È richiesto un account Google gratuito per l'accesso).*
 
 ---
 
